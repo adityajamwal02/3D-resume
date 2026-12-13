@@ -1,10 +1,10 @@
 {
   "source": "https://topmate.io/adityajamwal",
-  "fetchedAt": "2026-12-10T04:18:48.968Z",
+  "fetchedAt": "2026-12-13T08:44:35.552Z",
   "rating": 5,
-  "ratings": 66,
+  "ratings": 67,
   "bookings": 136,
-  "testimonials": 64,
+  "testimonials": 65,
   "feedback": [
     {
       "label": "Helpful",
@@ -12,7 +12,7 @@
     },
     {
       "label": "Insightful",
-      "count": 32
+      "count": 33
     },
     {
       "label": "Friendly",
