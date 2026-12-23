@@ -1,31 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Pause,
-  Play,
-  RotateCcw,
-  Layers,
-  Box,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import type { SceneController } from "../scene/createSculptureScene";
 import useViewportActivity from "../hooks/useViewportActivity";
 
-const layers = [
+const SECONDS_PER_SYSTEM = 11;
+
+// Order matches the formations in createSculptureScene.
+const systems = [
   {
-    name: "Cloud",
-    label: "01 / CLOUD INFRASTRUCTURE",
-    detail: "Azure · Resource migration · .NET",
+    name: "Azure Resource Mover",
+    company: "MICROSOFT",
+    detail:
+      "Each cube is an Azure resource, moving in order from one region to another.",
   },
   {
-    name: "Systems",
-    label: "02 / DISTRIBUTED SYSTEMS",
-    detail: "C++ · Data pipelines · Scale",
+    name: "Cisco NVM Exporter",
+    company: "CISCO",
+    detail:
+      "Scattered endpoints gather into batches and stream to Splunk, built for 150M+ endpoints.",
   },
   {
-    name: "Intelligence",
-    label: "03 / APPLIED INTELLIGENCE",
-    detail: "Agentic AI · Machine learning",
+    name: "OpenAI Endpoint LB",
+    company: "MICROSOFT",
+    detail:
+      "Requests leave the load balancer and spread across OpenAI model endpoints.",
   },
 ];
 
@@ -38,7 +36,7 @@ export default function SystemsScene() {
   );
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [exploded, setExploded] = useState(true);
+  const [chosen, setChosen] = useState(false);
   const { active: visible } = useViewportActivity(host);
 
   useEffect(() => {
@@ -66,7 +64,6 @@ export default function SystemsScene() {
           if (cancelled) return;
           controller.current = createSystemScene(
             element,
-            setActive,
             () => {
               setFailed(true);
               setReady(false);
@@ -109,9 +106,15 @@ export default function SystemsScene() {
   useEffect(() => {
     controller.current?.pause(paused);
   }, [paused, ready]);
+  // Cycle through the systems until the visitor picks one.
   useEffect(() => {
-    controller.current?.setExploded(exploded);
-  }, [exploded, ready]);
+    if (!ready || failed || paused || chosen || !visible) return;
+    const timer = window.setTimeout(
+      () => setActive((index) => (index + 1) % systems.length),
+      SECONDS_PER_SYSTEM * 1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [ready, failed, paused, chosen, visible, active]);
 
   return (
     <div
@@ -129,39 +132,49 @@ export default function SystemsScene() {
         className="scene-canvas"
         ref={host}
         role="img"
-        aria-label="Floating glossy sculpture of three interlocking rings representing cloud, distributed systems, and applied intelligence"
+        aria-label={`Animated 3D illustration of ${systems[active].name}. ${systems[active].detail}`}
       />
       <div className="scene-heading" aria-hidden="true">
         <span className="scene-cross">+</span> CONNECTED THINKING{" "}
         <span>AJ—01</span>
       </div>
       <div className="scene-interface">
-        <div className="scene-caption" aria-live="polite">
-          <span>{layers[active].label}</span>
-          <p>{layers[active].detail}</p>
+        {/* Captions share one space so changing them never moves the panel. */}
+        <div className="scene-captions" aria-live={chosen ? "polite" : "off"}>
+          {systems.map((system, index) => (
+            <div
+              className="scene-caption"
+              data-active={active === index}
+              key={system.name}
+            >
+              <span>
+                0{index + 1} / {system.company}
+              </span>
+              <p>{system.detail}</p>
+            </div>
+          ))}
         </div>
         <div className="scene-controls">
-          <div className="layer-selector" aria-label="Engineering disciplines">
-            {layers.map((layer, index) => (
+          <div
+            className="layer-selector"
+            role="group"
+            aria-label="Systems I have built"
+          >
+            {systems.map((system, index) => (
               <button
-                key={layer.name}
+                key={system.name}
                 aria-pressed={active === index}
-                onClick={() => setActive(index)}
+                onClick={() => {
+                  setChosen(true);
+                  setActive(index);
+                }}
               >
-                {layer.name}
+                {system.name}
               </button>
             ))}
           </div>
           {ready && !failed && (
             <div className="scene-tools" aria-label="Scene controls">
-              <button
-                className="scene-tool"
-                title={exploded ? "Assemble layers" : "Explode layers"}
-                aria-label={exploded ? "Assemble layers" : "Explode layers"}
-                onClick={() => setExploded(!exploded)}
-              >
-                {exploded ? <Box size={14} /> : <Layers size={14} />}
-              </button>
               <button
                 className="scene-tool"
                 title="Rotate left"
@@ -185,18 +198,6 @@ export default function SystemsScene() {
                 onClick={() => controller.current?.rotate(1)}
               >
                 <ArrowRight size={14} />
-              </button>
-              <button
-                className="scene-tool"
-                title="Reset view"
-                aria-label="Reset view"
-                onClick={() => {
-                  controller.current?.reset();
-                  setActive(0);
-                  setExploded(true);
-                }}
-              >
-                <RotateCcw size={14} />
               </button>
             </div>
           )}

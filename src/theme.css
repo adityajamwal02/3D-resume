@@ -231,14 +231,6 @@
     background: linear-gradient(140deg, #e1eaf1, #edf2ef 45%, #ede0e8);
     border-color: var(--line);
   }
-  [data-theme="light"] .log-visual {
-    background: #dbe7e4;
-    color: #354c56;
-  }
-  [data-theme="light"] .log-art > div > span:first-child,
-  [data-theme="light"] .log-art > p {
-    color: #4d626b;
-  }
   [data-theme="light"] .skill-filters button[aria-pressed="true"] {
     background: linear-gradient(90deg, #d3e7df, transparent);
     color: #245744;

@@ -496,12 +496,6 @@
     border-color: #c5dcf166;
     box-shadow: 0 20px 45px #0003;
   }
-  .hash-visual {
-    background: linear-gradient(135deg, #c3e3d4, #b5cce2 65%, #d6bdca);
-  }
-  .log-visual {
-    background-color: #1c2532;
-  }
   .project-content {
     background: linear-gradient(130deg, #ffffff03, transparent);
   }

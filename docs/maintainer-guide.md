@@ -36,6 +36,7 @@ src/
   content.ts                  Career history and skill category data
   components/CountUp.tsx       Once-per-mount, viewport-triggered metric animation
   components/VisitCounter.tsx  Shared public page-load count and statistics link
+  components/ProjectArt.tsx    SVG artwork for the two Work cards
   components/BorderGlow.tsx    Project-card pointer-reactive border glow
   components/border-glow.css  Theme palettes, edge masks, focus and motion fallbacks
   data/topmate.json           Last verified public Topmate metrics and timestamp
@@ -47,7 +48,7 @@ src/
   components/DynamicIsland.tsx Floating navigation, reading progress, quick actions
   components/BrandCarousel.tsx Accessible moving brand strip, pause and image fallback
   components/brand-carousel.css Narrow logo tiles, motion and manual-scroll states
-  scene/createSculptureScene.ts Three.js sculpture, studio reflections, cursor response
+  scene/createSculptureScene.ts Instanced-bead formations, morphing, and cursor response
   styles.css                  Design tokens, responsive layout, print styles
   scene.css                   Scene composition and device adaptations
   island.css                  Gradient glass theme and vertical career timeline
@@ -67,11 +68,11 @@ scripts/refresh-linkedin.mjs  Credential-free public-profile follower refresh
 scripts/refresh-linkedin.test.mjs Formatting, parser, network-safety, and interval tests
 ```
 
-The rendering engine is dynamically imported only when its host enters the viewport, after content paint and an idle opportunity (with a bounded fallback). Deep links to lower sections do not load or allocate the renderer until the visitor returns to the hero. Three.js does not run through React state on each frame. Three interlocking rings share geometry and use physical clearcoat materials. A locally generated RoomEnvironment provides studio reflections through a PMREM texture; no downloaded models or HDR maps are needed. Site text uses self-hosted Google Sans (400–700), including technical labels and the rupee sign. Its [OFL license](../public/licenses/google-sans.txt) ships with the site. The AJ monogram remains only in the footer, not the navigation or browser tab.
+The rendering engine is dynamically imported only when its host enters the viewport, after content paint and an idle opportunity (with a bounded fallback). Deep links to lower sections do not load or allocate the renderer until the visitor returns to the hero. Three.js does not run through React state on each frame. One instanced mesh of beads (1,728 on desktop, 1,296 on small screens) forms every shape. A locally generated RoomEnvironment provides studio reflections through a PMREM texture; no downloaded models or HDR maps are needed. Site text uses self-hosted Google Sans (400–700), including technical labels and the rupee sign. Its [OFL license](../public/licenses/google-sans.txt) ships with the site. The AJ monogram remains only in the footer, not the navigation or browser tab.
 
-Mouse movement gently tilts the floating sculpture through damped interpolation. A subtle linear-gradient background animates behind the name and bio. The pause control freezes both the sculpture and ambient gradient; reduced-motion preferences disable automatic motion. The existing discipline selection, assembly, rotation, and reset controls remain available, as do the dynamic island, vertical experience timeline, skills, and contact sections.
+The beads open as three rings, then act out Azure Resource Mover, Cisco NVM Exporter, and OpenAI Endpoint LB. These are illustrations, not live data. Names and captions live in `SystemsScene.tsx`; their order must match `createFormations`. Systems change every 11 seconds until a visitor picks one. Beads near the cursor move aside, and the pause control also freezes the background gradient. Reduced-motion preferences start with a still frame. At 960px and below the scene sits under the introduction.
 
-The renderer targets 30 fps, caps device pixel ratio at 1 on mobile and 1.5 on desktop, suspends animation outside the viewport or in a hidden tab, and disposes GPU resources on unmount. Reduced-motion preferences start the scene paused. It can also be paused manually. Mouse orbit, layer selection, and keyboard-accessible rotation/reset controls all work without scroll capture. One-finger mobile scrolling is preserved.
+The renderer follows the display up to 60 fps, drops to 30 when frame preparation is slow, caps device pixel ratio at 1.75, suspends animation outside the viewport or in a hidden tab, and disposes GPU resources on unmount. Dragging and the rotation buttons turn the view. One-finger mobile scrolling is preserved.
 
 If WebGL or the deferred chunk fails, a CSS illustration remains alongside functional discipline selection. Every resume section is ordinary HTML and independent of the renderer. Fonts are self-hosted through Fontsource.
 

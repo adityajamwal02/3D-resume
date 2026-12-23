@@ -752,7 +752,7 @@ for (const viewport of [
   });
 }
 
-test("scene selection, reduced motion, rotation, reset, and animation", async ({
+test("each named system has its own formation, caption, and working controls", async ({
   page,
 }) => {
   await page.goto("./");
@@ -760,36 +760,93 @@ test("scene selection, reduced motion, rotation, reset, and animation", async ({
   await expect(
     page.getByRole("button", { name: "Play animation" }),
   ).toBeVisible();
-  const initial = await canvas.screenshot();
-  await page.getByRole("button", { name: "Assemble layers" }).click();
-  expect(pixelDifference(initial, await canvas.screenshot())).toBeGreaterThan(
-    0.1,
-  );
-  await page.getByRole("button", { name: "Explode layers" }).click();
-  await page.getByRole("button", { name: "Rotate right", exact: true }).click();
-  expect(pixelDifference(initial, await canvas.screenshot())).toBeGreaterThan(
-    0.1,
-  );
-  await page.getByRole("button", { name: "Intelligence", exact: true }).click();
-  await expect(page.locator(".scene-caption")).toContainText(
-    "APPLIED INTELLIGENCE",
-  );
-  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(page.locator(".layer-selector button")).toHaveText([
+    "Azure Resource Mover",
+    "Cisco NVM Exporter",
+    "OpenAI Endpoint LB",
+  ]);
   await expect(
-    page.getByRole("button", { name: "Cloud", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByRole("button", { name: /Assemble|Explode|Reset view/ }),
+  ).toHaveCount(0);
+  const caption = page.locator('.scene-caption[data-active="true"]');
+  await expect(caption).toContainText("from one region to another");
+  const mover = await canvas.screenshot();
+  await page.getByRole("button", { name: "Cisco NVM Exporter" }).click();
+  await expect(caption).toContainText("stream to Splunk");
+  const exporter = await canvas.screenshot();
+  expect(pixelDifference(mover, exporter)).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "OpenAI Endpoint LB" }).click();
+  await expect(caption).toContainText("OpenAI model endpoints");
+  const balancer = await canvas.screenshot();
+  expect(pixelDifference(exporter, balancer)).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Rotate right", exact: true }).click();
   const paused = await canvas.screenshot();
+  expect(pixelDifference(balancer, paused)).toBeGreaterThan(0.1);
   // Allow subpixel compositing noise without accepting visible scene movement.
   expect(pixelDifference(paused, await canvas.screenshot())).toBeLessThan(0.01);
   await page.getByRole("button", { name: "Play animation" }).click();
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toBeVisible();
-  const moving = await canvas.screenshot();
   await expect
-    .poll(async () => pixelDifference(moving, await canvas.screenshot()))
+    .poll(async () => pixelDifference(paused, await canvas.screenshot()))
     .toBeGreaterThan(0.1);
   await page.getByRole("button", { name: "Pause animation" }).click();
+});
+
+test("systems cycle until one is chosen, without moving the page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  await expect(page.locator(".scene-ready")).toBeVisible();
+  const top = () =>
+    page
+      .locator(".impact-strip")
+      .evaluate((element) => element.getBoundingClientRect().top + scrollY);
+  const initialTop = await top();
+  const pressed = page.locator('.layer-selector [aria-pressed="true"]');
+  await expect(pressed).toHaveText("Azure Resource Mover");
+  await expect(pressed).toHaveText("Cisco NVM Exporter", { timeout: 20000 });
+  expect(await top()).toBe(initialTop);
+  await page.getByRole("button", { name: "OpenAI Endpoint LB" }).click();
+  await page.waitForTimeout(12000);
+  await expect(pressed).toHaveText("OpenAI Endpoint LB");
+});
+
+test("hero introduction and scene panel never overlap between phone and desktop", async ({
+  page,
+}) => {
+  await page.goto("./");
+  for (const width of [320, 701, 768, 960, 961, 1008, 1024, 1100, 1101, 1240]) {
+    await page.setViewportSize({ width, height: 700 });
+    const overlaps = await page.evaluate(() => {
+      const panel = document
+        .querySelector(".scene-interface")!
+        .getBoundingClientRect();
+      return [...document.querySelectorAll(".hero-copy p, .hero-copy a")].some(
+        (element) => {
+          const box = element.getBoundingClientRect();
+          return (
+            box.left < panel.right &&
+            box.right > panel.left &&
+            box.top < panel.bottom &&
+            box.bottom > panel.top
+          );
+        },
+      );
+    });
+    expect(overlaps, `${width}px`).toBe(false);
+    const clipped = await page.evaluate(() => {
+      const hero = document.querySelector(".hero")!.getBoundingClientRect();
+      const edge = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect();
+      return (
+        edge(".hero-footer").bottom > hero.bottom + 1 ||
+        edge(".hero-topline").top < hero.top ||
+        edge(".scene-interface").bottom > edge(".hero-footer").top
+      );
+    });
+    expect(clipped, `${width}px`).toBe(false);
+    if (width > 960) await expect(page.locator("canvas")).toBeInViewport();
+  }
 });
 
 test("sculpture cursor interaction and ambient motion honor pause", async ({
@@ -926,10 +983,10 @@ test("WebGL failure leaves content and discipline selection available", async ({
   await page.goto("./");
   await expect(page.locator(".scene-fallback")).toBeVisible();
   await expect(page.locator(".job")).toHaveCount(3);
-  await page.getByRole("button", { name: "Systems", exact: true }).click();
-  await expect(page.locator(".scene-caption")).toContainText(
-    "DISTRIBUTED SYSTEMS",
-  );
+  await page.getByRole("button", { name: "Cisco NVM Exporter" }).click();
+  await expect(
+    page.locator('.scene-caption[data-active="true"]'),
+  ).toContainText("stream to Splunk");
 });
 
 test("dynamic island tracks sections and exposes quick actions", async ({

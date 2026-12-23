@@ -27,6 +27,7 @@ import DynamicIsland from "./components/DynamicIsland";
 import BrandCarousel from "./components/BrandCarousel";
 import CountUp from "./components/CountUp";
 import BorderGlow from "./components/BorderGlow";
+import { AgentFlow, HashMosaic } from "./components/ProjectArt";
 import VisitCounter from "./components/VisitCounter";
 import useScrollRestoration from "./hooks/useScrollRestoration";
 import "./island.css";
@@ -320,21 +321,7 @@ export default function Portfolio() {
           </div>
           <div className="project-grid">
             <BorderGlow className="project">
-              <div className="project-visual hash-visual" aria-hidden="true">
-                <span className="visual-caption">
-                  HASHIMAGIN / CONTENT ENGINE
-                </span>
-                <div className="hash-art">
-                  <span>#</span>
-                  <div />
-                  <div />
-                  <div />
-                </div>
-                <span className="visual-footer">
-                  CREATE. CONNECT. SHARE.
-                  <ArrowUpRight size={20} />
-                </span>
-              </div>
+              <HashMosaic />
               <div className="project-content">
                 <div className="project-type">
                   PERSONAL PROJECT <span>2023</span>
@@ -363,32 +350,7 @@ export default function Portfolio() {
               </div>
             </BorderGlow>
             <BorderGlow className="project">
-              <div className="project-visual log-visual" aria-hidden="true">
-                <span className="visual-caption">
-                  MULTI-AGENTIC SYSTEM / BRAND COLLABORATIONS
-                </span>
-                <div className="log-art">
-                  <div>
-                    <span>01</span> discover.brands
-                    <span className="log-state">READY</span>
-                  </div>
-                  <div>
-                    <span>02</span> curate.leads
-                    <span className="log-state">READY</span>
-                  </div>
-                  <div>
-                    <span>03</span> coordinate.outreach
-                    <span className="log-state">READY</span>
-                  </div>
-                  <p>
-                    <span>AI</span> collaboration workflows
-                  </p>
-                </div>
-                <span className="visual-footer">
-                  FROM BRAND DISCOVERY TO CONNECTION.
-                  <ArrowUpRight size={20} />
-                </span>
-              </div>
+              <AgentFlow />
               <div className="project-content">
                 <div className="project-type">
                   COLLABORATION PLATFORM <span>AGENTIC AI</span>

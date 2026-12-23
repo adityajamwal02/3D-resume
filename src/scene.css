@@ -108,12 +108,6 @@
 .hero-copy {
   animation: arrive 0.8s ease both;
 }
-.project-visual .hash-art {
-  transition: transform 0.5s;
-}
-.project:hover .hash-art {
-  transform: rotate(-4deg) translateY(-4px);
-}
 @keyframes arrive {
   from {
     opacity: 0;
@@ -304,5 +298,151 @@
   }
   .hero h1 > span:not(.name-period) {
     margin-left: 0.2em;
+  }
+}
+
+/* Named systems need more room than the original single-word controls. */
+@media screen {
+  .scene-canvas,
+  .scene-fallback {
+    top: 24px;
+    bottom: 118px;
+  }
+  .scene-captions {
+    display: grid;
+  }
+  .scene-caption {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .scene-caption[data-active="true"] {
+    visibility: visible;
+  }
+  .scene-caption > p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .scene-controls {
+    flex-wrap: wrap;
+  }
+  .layer-selector > button {
+    font-size: 11px;
+  }
+}
+@media screen and (min-width: 1101px) and (max-width: 1240px) {
+  .layer-selector > button {
+    padding-inline: 7px;
+  }
+}
+/* Small laptops and landscape tablets keep the scene beside the introduction. */
+@media screen and (min-width: 961px) and (max-width: 1100px) {
+  /* Wrapped buttons need more height than short screens would otherwise allow. */
+  main > .hero {
+    height: auto;
+    min-height: clamp(750px, calc(100svh - 50px), 1000px);
+    max-height: none;
+  }
+  .hero .hero-copy {
+    max-width: 48%;
+  }
+  .hero h1 {
+    font-size: 84px;
+  }
+  .hero .systems-scene {
+    left: 53%;
+  }
+  .hero .scene-heading {
+    left: 0;
+    right: 11%;
+  }
+  .hero .scene-interface {
+    left: 0;
+    right: 11%;
+    padding: 12px;
+  }
+  .hero .scene-controls {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .hero .layer-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1;
+  }
+  .hero .layer-selector > button {
+    padding: 6px 4px;
+    line-height: 1.35;
+  }
+  .hero .scene-canvas,
+  .hero .scene-fallback {
+    bottom: 134px;
+  }
+}
+/* Below this width the panel would run into the introduction, so stack them. */
+@media screen and (max-width: 960px) {
+  /* Outranks the fixed desktop height in island.css, which loads later. */
+  main > .hero {
+    height: auto;
+    max-height: none;
+  }
+  .hero .systems-scene {
+    position: relative;
+    inset: auto;
+    flex-shrink: 0;
+    height: 500px;
+    margin: 24px 0;
+  }
+  .hero .scene-canvas,
+  .hero .scene-fallback {
+    top: 0;
+    bottom: 140px;
+  }
+  .hero .scene-heading {
+    display: none;
+  }
+  .hero .scene-interface {
+    left: 0;
+    right: 0;
+  }
+}
+@media screen and (max-width: 700px) {
+  .hero .systems-scene {
+    height: 440px;
+  }
+  .hero .scene-canvas,
+  .hero .scene-fallback {
+    bottom: 192px;
+  }
+  .hero .scene-interface {
+    padding: 12px;
+  }
+  .scene-caption {
+    display: block;
+    margin-bottom: 10px;
+  }
+  .hero .layer-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .hero .layer-selector > button {
+    padding: 7px 4px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .hero .scene-tools {
+    margin-left: auto;
+  }
+  .hero .scene-tool {
+    width: 32px;
+  }
+}
+@media screen and (max-width: 360px) {
+  .hero .systems-scene {
+    height: 450px;
+  }
+  .hero .scene-canvas,
+  .hero .scene-fallback {
+    bottom: 226px;
   }
 }
