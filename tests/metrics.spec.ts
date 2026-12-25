@@ -26,6 +26,16 @@ for (const colorScheme of ["light", "dark"] as const) {
       "Fundamental8 topics",
     ]);
     await expect(practice.locator(".practice-topics dd")).toHaveCount(24);
+    const levelColors =
+      colorScheme === "dark"
+        ? ["rgb(125, 240, 210)", "rgb(141, 184, 255)", "rgb(255, 169, 190)"]
+        : ["rgb(18, 128, 106)", "rgb(40, 94, 181)", "rgb(166, 67, 116)"];
+    for (const [index, color] of levelColors.entries())
+      for (const bar of await groups
+        .nth(index)
+        .locator(".topic-track > span")
+        .all())
+        await expect(bar).toHaveCSS("background-color", color);
     await expect(
       practice.getByRole("link", { name: "LeetCode profile" }),
     ).toHaveAttribute("href", "https://leetcode.com/u/darkaadityaa/");
