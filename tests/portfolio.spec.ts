@@ -852,6 +852,7 @@ test("hero introduction and scene panel never overlap between phone and desktop"
 test("sculpture cursor interaction and ambient motion honor pause", async ({
   page,
 }) => {
+  test.slow();
   await page.goto("./");
   const canvas = page.locator("canvas");
   await expect(
@@ -876,7 +877,10 @@ test("sculpture cursor interaction and ambient motion honor pause", async ({
   const moving = await canvas.screenshot();
   await page.mouse.move(1200, 220);
   await expect
-    .poll(async () => pixelDifference(moving, await canvas.screenshot()))
+    .poll(async () => pixelDifference(moving, await canvas.screenshot()), {
+      // Without a GPU, one screenshot of the moving scene can take 10 seconds.
+      timeout: 60_000,
+    })
     .toBeGreaterThan(0.1);
   await page.getByRole("button", { name: "Pause animation" }).click();
   expect(

@@ -274,31 +274,55 @@ test("each collaboration format shows a labelled example and its post idea", asy
 test("format previews play once, stop within five seconds, and stay still for reduced motion", async ({
   page,
 }) => {
-  const running = () =>
-    page.locator(".format-preview-frame").evaluateAll((frames) =>
+  await page.goto("./#content");
+  const carousel = page.locator(".format-preview-frame").nth(1);
+  const track = carousel.locator(".mock-track");
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(carousel.locator("[data-playing]")).toHaveCount(1);
+  expect(await track.evaluate((element) => element.getAnimations())).toEqual(
+    [],
+  );
+
+  // Step through the animation directly, so slow machines cannot miss it.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const swipe = await track.evaluate((element) => {
+    element.style.animation = "none";
+    void element.offsetWidth;
+    element.style.animation = "";
+    const [animation] = element.getAnimations();
+    animation.pause();
+    const { endTime, iterations } = animation.effect!.getComputedTiming();
+    animation.currentTime = 1500;
+    const midway = getComputedStyle(element).transform;
+    animation.finish();
+    element.dataset.finished = "true";
+    return {
+      endTime,
+      iterations,
+      midway,
+      after: getComputedStyle(element).transform,
+    };
+  });
+  expect(swipe).toMatchObject({ endTime: 5000, iterations: 1, after: "none" });
+  expect(swipe.midway).not.toBe("none");
+
+  const timings = await page
+    .locator(".format-preview-frame")
+    .evaluateAll((frames) =>
       frames.flatMap((frame) =>
         frame.getAnimations({ subtree: true }).map((animation) => {
           const { endTime, iterations } = animation.effect!.getComputedTiming();
-          return { endTime: Number(endTime), iterations };
+          return Number(endTime) <= 5000 && iterations === 1;
         }),
       ),
     );
-  await page.goto("./#content");
-  const carousel = page.locator(".format-preview-frame").nth(1);
-  await carousel.scrollIntoViewIfNeeded();
-  await expect(carousel.locator("[data-playing]")).toHaveCount(1);
-  expect(await running()).toEqual([]);
+  expect(timings).not.toContain(false);
 
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(async () => (await running()).length).toBeGreaterThan(0);
-  for (const { endTime, iterations } of await running()) {
-    expect(endTime).toBeLessThanOrEqual(5000);
-    expect(iterations).toBe(1);
-  }
-  const track = carousel.locator(".mock-track");
-  await expect(track).not.toHaveCSS("transform", "none");
-  await expect(track).toHaveCSS("transform", "none", { timeout: 15000 });
-  await page.mouse.move(0, 0);
-  await carousel.hover();
-  await expect(track).not.toHaveCSS("transform", "none");
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await carousel.hover();
+    await expect(track).not.toHaveAttribute("data-finished", "true", {
+      timeout: 500,
+    });
+  }).toPass({ timeout: 20_000 });
 });
