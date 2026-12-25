@@ -1,0 +1,368 @@
+@media screen {
+  .format-preview {
+    --mock-mint: #a9f0dc;
+    --mock-blue: #b3cffb;
+    --mock-rose: #f7c0d0;
+    --mock-sand: #f4e3ae;
+    --mock-ink: #14292d;
+    --mock-surface: #14171c;
+    --mock-line: color-mix(in srgb, var(--text) 24%, transparent);
+    --mock-cause: #ff9db6;
+    margin: 0 0 22px;
+  }
+  [data-theme="light"] .format-preview {
+    --mock-surface: #ffffff;
+    --mock-cause: #c04a78;
+  }
+  .format-preview-frame {
+    height: 272px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #b0f0e41f, #8db8ff14 55%, #db8bae1f);
+  }
+  .format-preview figcaption {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .format-preview figcaption strong {
+    margin-right: 6px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .mock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 16px;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .mock i {
+    font-style: normal;
+  }
+  .mock b {
+    font-weight: 600;
+  }
+  .mock img {
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .mock-post {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(100%, 290px);
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--mock-surface);
+    box-shadow: 0 10px 24px #00000024;
+  }
+  .mock-author {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .mock-author b,
+  .mock-author small {
+    display: block;
+  }
+  .mock-author small {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .mock-hook {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .mock-media {
+    position: relative;
+    display: block;
+    padding: 12px;
+    border-radius: 7px;
+    background: linear-gradient(
+      120deg,
+      var(--mock-mint),
+      var(--mock-blue) 60%,
+      var(--mock-rose)
+    );
+    color: var(--mock-ink);
+  }
+  .mock-media .mock-log {
+    --mock-line: #14292d3d;
+    --mock-cause: #a42c5d;
+  }
+  .mock-log {
+    display: grid;
+    gap: 7px;
+  }
+  .mock-log i {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--mock-line);
+  }
+  .mock-log .is-cause {
+    background: var(--mock-cause);
+  }
+  .mock-tag {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #a42c5d;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .mock-carousel-frame {
+    justify-content: flex-start;
+  }
+  .mock-track {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+  }
+  .mock-slide {
+    flex: 0 0 var(--slide, 62%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+    border-radius: 10px;
+    background: var(--mock-mint);
+    color: var(--mock-ink);
+  }
+  .mock-slide:nth-child(2) {
+    background: var(--mock-blue);
+  }
+  .mock-slide:nth-child(3) {
+    background: var(--mock-rose);
+  }
+  .mock-slide:nth-child(4) {
+    background: var(--mock-sand);
+  }
+  .mock-slide small {
+    font-size: 13px;
+  }
+  .mock-slide b {
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .mock-series-frame .mock-post {
+    flex: 0 1 210px;
+    min-width: 0;
+    min-height: 188px;
+  }
+  .mock-series-frame .mock-media {
+    display: grid;
+    align-items: center;
+    height: 78px;
+    margin-top: auto;
+  }
+  .mock-link {
+    flex: 0 0 26px;
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--accent) 0 5px,
+      transparent 5px 10px
+    );
+  }
+  .mock-steps {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .mock-steps i {
+    padding-left: 9px;
+    border-left: 3px solid #14292d;
+  }
+
+  .mock-video {
+    position: relative;
+    display: block;
+    width: min(100%, 400px);
+    height: 100%;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--mock-surface);
+    box-shadow: 0 10px 24px #00000024;
+  }
+  .mock-video .mock-log {
+    gap: 11px;
+    width: 62%;
+  }
+  .mock-video .mock-log i {
+    height: 7px;
+  }
+  .mock-video img {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    border: 2px solid var(--accent);
+  }
+  .mock-subtitle {
+    position: absolute;
+    left: 50%;
+    bottom: 48px;
+    width: max-content;
+    max-width: calc(100% - 28px);
+    padding: 5px 10px;
+    border-radius: 6px;
+    transform: translateX(-50%);
+    background: #0b0d10;
+    color: #fff;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .mock-player {
+    position: absolute;
+    inset: auto 18px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+  }
+  .mock-progress {
+    flex: 1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--mock-line);
+  }
+  .mock-progress::after {
+    display: block;
+    width: 58%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    content: "";
+  }
+
+  @media (max-width: 480px) {
+    .mock {
+      padding: 12px;
+    }
+    .mock-track {
+      --slide: 74%;
+    }
+    .mock-series-frame .mock-post {
+      padding: 10px;
+    }
+    .mock-series-frame .mock-hook {
+      font-size: 13px;
+    }
+    .mock-link {
+      flex-basis: 14px;
+    }
+    .mock-video img {
+      width: 68px;
+      height: 68px;
+    }
+  }
+
+  /* Every preview plays once and stops within five seconds. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mock[data-playing] .is-cause {
+      animation: mock-find 1.5s 0.3s backwards;
+    }
+    .mock[data-playing] .mock-tag {
+      animation: mock-pop 500ms 1.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .mock[data-playing] .mock-track {
+      animation: mock-swipe 5s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+    }
+    .mock-series-frame[data-playing] .mock-link {
+      transform-origin: left;
+      animation: mock-connect 500ms 600ms ease-out backwards;
+    }
+    .mock-series-frame[data-playing] .mock-post:last-child {
+      animation: mock-arrive 700ms 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .mock-series-frame[data-playing] .mock-steps i {
+      animation: mock-arrive 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .mock-series-frame[data-playing] .mock-steps i:nth-child(1) {
+      animation-delay: 1.5s;
+    }
+    .mock-series-frame[data-playing] .mock-steps i:nth-child(2) {
+      animation-delay: 1.8s;
+    }
+    .mock-series-frame[data-playing] .mock-steps i:nth-child(3) {
+      animation-delay: 2.1s;
+    }
+    .mock-video-frame[data-playing] .mock-progress::after {
+      transform-origin: left;
+      animation: mock-connect 4s linear backwards;
+    }
+    .mock-video-frame[data-playing] .mock-subtitle {
+      animation: mock-fade 500ms 1.5s backwards;
+    }
+  }
+  @keyframes mock-find {
+    from,
+    60% {
+      background: var(--mock-line);
+    }
+  }
+  @keyframes mock-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  @keyframes mock-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mock-arrive {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  @keyframes mock-connect {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes mock-swipe {
+    0%,
+    14% {
+      transform: none;
+    }
+    24%,
+    38% {
+      transform: translateX(calc(-1 * var(--slide, 62%) - 12px));
+    }
+    48%,
+    62% {
+      transform: translateX(calc(-2 * var(--slide, 62%) - 24px));
+    }
+    72%,
+    88% {
+      transform: translateX(calc(100% - 4 * var(--slide, 62%) - 36px));
+    }
+  }
+}

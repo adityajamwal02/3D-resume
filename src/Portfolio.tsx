@@ -26,6 +26,7 @@ import SystemsScene from "./components/SystemsScene";
 import DynamicIsland from "./components/DynamicIsland";
 import BrandCarousel from "./components/BrandCarousel";
 import CountUp from "./components/CountUp";
+import FormatPreview from "./components/FormatPreview";
 import BorderGlow from "./components/BorderGlow";
 import { AgentFlow, HashMosaic } from "./components/ProjectArt";
 import VisitCounter from "./components/VisitCounter";
@@ -947,6 +948,10 @@ export default function Portfolio() {
                 let's shape content that helps a tech-minded audience understand
                 what you are building.
               </p>
+              <p className="collaboration-formats-story">
+                The examples below tell one story four ways: an imaginary tool
+                that finds the one real error in a 4,000‑line build log.
+              </p>
             </div>
             <div className="collaboration-formats-grid">
               {collaborationFormats.map((format, index) => (
@@ -956,6 +961,7 @@ export default function Portfolio() {
                     <span aria-hidden="true">0{index + 1}</span>
                   </div>
                   <h4>{format.title}</h4>
+                  <FormatPreview kind={format.preview} idea={format.idea} />
                   <p>{format.description}</p>
                   <p className="collaboration-format-focus">
                     <strong>A good fit for</strong>

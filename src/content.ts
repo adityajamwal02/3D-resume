@@ -1,12 +1,23 @@
+import type { PreviewKind } from "./components/FormatPreview";
+
 export const creatorImpressions = 20_800_000;
 
-export const collaborationFormats = [
+export const collaborationFormats: {
+  title: string;
+  format: string;
+  description: string;
+  focus: string;
+  preview: PreviewKind;
+  idea: string;
+}[] = [
   {
     title: "Sponsored post",
     format: "IMAGE OR VIDEO",
     description:
       "Put your brand or tool in context with a thoughtful LinkedIn post, supported by an image or video that makes the value clear.",
     focus: "Product launches, practical use cases, and brand introductions.",
+    preview: "post",
+    idea: "Open on a moment every developer knows, then show the tool solving it.",
   },
   {
     title: "Custom carousel",
@@ -14,6 +25,8 @@ export const collaborationFormats = [
     description:
       "Turn a complex idea into a clear, swipeable story. A custom LinkedIn carousel guides readers through your product, its benefits, and how it works.",
     focus: "Feature explainers, educational content, and step-by-step guides.",
+    preview: "carousel",
+    idea: "Make one point per slide and end with something to try.",
   },
   {
     title: "Two-post campaign",
@@ -21,6 +34,8 @@ export const collaborationFormats = [
     description:
       "Build a cohesive narrative across two sponsored LinkedIn posts, moving from an introduction to a deeper use case with brand-supplied or custom assets.",
     focus: "Sequential storytelling and a more complete product conversation.",
+    preview: "series",
+    idea: "Introduce the tool in the first post, then put it to work in the second.",
   },
   {
     title: "On-camera walkthrough",
@@ -28,6 +43,8 @@ export const collaborationFormats = [
     description:
       "Bring your product to life with a personalized technical walkthrough and on-camera narration that connects features to real-world use.",
     focus: "Product demos, technical tutorials, and hands-on explanations.",
+    preview: "video",
+    idea: "Solve one real problem on screen, from start to finish.",
   },
 ];
 

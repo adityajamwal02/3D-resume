@@ -19,6 +19,8 @@ for (const theme of ["light", "dark"] as const) {
   test(`all four glass collaboration cards gain a hover shadow without becoming clickable in ${theme} mode`, async ({
     page,
   }, testInfo) => {
+    // Four accessibility scans, one for each hovered card.
+    test.slow();
     await page.emulateMedia({
       colorScheme: theme,
       reducedMotion: "no-preference",
@@ -213,4 +215,90 @@ test("collaboration inquiry opens only the professional profile and sends no for
   expect(profileRequests).toEqual([{ method: "GET", body: null }]);
   await expect(page).toHaveURL(/#content$/);
   await popup.close();
+});
+
+const previews = [
+  [/The build failed at 2 AM/, "Open on a moment every developer knows"],
+  [/carousel with four slides/, "Make one point per slide"],
+  [/two linked posts/, "Introduce the tool in the first post"],
+  [/a build log on screen/, "Solve one real problem on screen"],
+] as const;
+
+test("each collaboration format shows a labelled example and its post idea", async ({
+  page,
+}) => {
+  await page.goto("./#content");
+  await expect(page.locator(".collaboration-formats-heading")).toContainText(
+    "an imaginary tool",
+  );
+  const cards = page.locator(".collaboration-format");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [index, [label, idea]] of previews.entries()) {
+      const card = cards.nth(index);
+      const preview = card.getByRole("img", { name: label });
+      await preview.scrollIntoViewIfNeeded();
+      await expect(preview).toBeVisible();
+      await expect(card.locator("figcaption")).toContainText(
+        `Post idea ${idea}`,
+      );
+      for (const image of await preview.locator("img").all())
+        await expect
+          .poll(() =>
+            image.evaluate((element: HTMLImageElement) => element.naturalWidth),
+          )
+          .toBeGreaterThan(0);
+      const clipped = await preview.evaluate((frame) => {
+        const edge = frame.getBoundingClientRect();
+        return [
+          ...frame.querySelectorAll(
+            ".mock-post, .mock-video, .mock-hook, .mock-tag, .mock-subtitle",
+          ),
+        ]
+          .filter((element) => {
+            const box = element.getBoundingClientRect();
+            return (
+              box.top < edge.top ||
+              box.bottom > edge.bottom ||
+              box.left < edge.left ||
+              box.right > edge.right
+            );
+          })
+          .map((element) => element.className);
+      });
+      expect(clipped).toEqual([]);
+    }
+  }
+});
+
+test("format previews play once, stop within five seconds, and stay still for reduced motion", async ({
+  page,
+}) => {
+  const running = () =>
+    page.locator(".format-preview-frame").evaluateAll((frames) =>
+      frames.flatMap((frame) =>
+        frame.getAnimations({ subtree: true }).map((animation) => {
+          const { endTime, iterations } = animation.effect!.getComputedTiming();
+          return { endTime: Number(endTime), iterations };
+        }),
+      ),
+    );
+  await page.goto("./#content");
+  const carousel = page.locator(".format-preview-frame").nth(1);
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(carousel.locator("[data-playing]")).toHaveCount(1);
+  expect(await running()).toEqual([]);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(async () => (await running()).length).toBeGreaterThan(0);
+  for (const { endTime, iterations } of await running()) {
+    expect(endTime).toBeLessThanOrEqual(5000);
+    expect(iterations).toBe(1);
+  }
+  const track = carousel.locator(".mock-track");
+  await expect(track).not.toHaveCSS("transform", "none");
+  await expect(track).toHaveCSS("transform", "none", { timeout: 15000 });
+  await page.mouse.move(0, 0);
+  await carousel.hover();
+  await expect(track).not.toHaveCSS("transform", "none");
 });
