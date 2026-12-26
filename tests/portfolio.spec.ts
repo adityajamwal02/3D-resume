@@ -1192,6 +1192,7 @@ test("contact invitation provides direct links without email delivery", async ({
   await expect(
     page.locator("#contact").getByRole("link", { name: "Connect on LinkedIn" }),
   ).toHaveAttribute("href", "https://www.linkedin.com/in/adityajamwal02/");
+  await page.getByRole("button", { name: "Career guidance" }).click();
   await expect(
     page.getByRole("link", { name: "Book a conversation" }),
   ).toHaveAttribute("href", "https://topmate.io/adityajamwal");
@@ -1199,6 +1200,101 @@ test("contact invitation provides direct links without email delivery", async ({
     /@gmail\.com|mailto:|EmailJS/,
   );
   expect(deliveryRequests).toEqual([]);
+});
+
+test("contact picker matches the main button to what the visitor wants", async ({
+  page,
+}, testInfo) => {
+  await page.goto("./#contact");
+  const picker = page.locator(".contact-picker");
+  const topics = picker.getByRole("group", { name: "What's on your mind?" });
+  const main = picker.locator(".contact-primary:visible");
+  const linkedinURL = "https://www.linkedin.com/in/adityajamwal02/";
+  const choices = [
+    [
+      "An engineering role or challenge",
+      "Connect on LinkedIn",
+      linkedinURL,
+      false,
+    ],
+    ["A brand collaboration", "Discuss it on LinkedIn", linkedinURL, true],
+    [
+      "Career guidance",
+      "Book a conversation",
+      "https://topmate.io/adityajamwal",
+      false,
+    ],
+  ] as const;
+  await expect(topics.getByRole("button")).toHaveText(
+    choices.map(([name]) => name),
+  );
+  await expect(topics.getByRole("button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const heights = new Set<number>();
+    for (const [name, action, href, hasFormats] of choices) {
+      const topic = topics.getByRole("button", { name });
+      await topic.focus();
+      await page.keyboard.press("Enter");
+      await expect(topic).toBeFocused();
+      await expect(topics.locator('[aria-pressed="true"]')).toHaveText(name);
+      await expect(main).toHaveText(action);
+      await expect(main).toHaveAttribute("href", href);
+      await expect(main).toHaveAttribute("target", "_blank");
+      await expect(
+        picker.getByRole("link", { name: "See post formats" }),
+      ).toHaveCount(hasFormats ? 1 : 0);
+      expect(
+        await picker.evaluate(
+          (element) =>
+            element.scrollWidth <= element.clientWidth &&
+            document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      heights.add(
+        await picker.evaluate((element) =>
+          Math.round(element.getBoundingClientRect().height),
+        ),
+      );
+    }
+    expect(heights.size, "switching options must not move the page").toBe(1);
+    const accessibility = await new AxeBuilder({ page })
+      .include("#contact")
+      .analyze();
+    expect(accessibility.violations).toEqual([]);
+    await page
+      .locator("#contact")
+      .screenshot({ path: testInfo.outputPath(`contact-${width}.png`) });
+  }
+  await topics.getByRole("button", { name: "A brand collaboration" }).click();
+  await picker.getByRole("link", { name: "See post formats" }).click();
+  await expect(page.locator("#collaboration-formats-title")).toBeInViewport();
+});
+
+test("arriving at Contact shows every option and the main button", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [430, 932],
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("about:blank");
+    await page.goto("./#contact");
+    await page.evaluate(() => document.fonts.ready);
+    for (const topic of await page.locator(".contact-topics button").all())
+      await expect(topic).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.locator(".contact-picker .contact-primary:visible"),
+    ).toBeInViewport({ ratio: 1 });
+  }
 });
 
 for (const theme of ["light", "dark"] as const) {
@@ -1265,7 +1361,10 @@ for (const theme of ["light", "dark"] as const) {
         .analyze();
       expect(expanded.violations).toEqual([]);
       await page.keyboard.press("Escape");
-      await page.locator("#contact-title").scrollIntoViewIfNeeded();
+      // On phones the picker is taller than the space below a centered title.
+      await page
+        .locator(width > 900 ? "#contact-title" : ".contact-picker")
+        .scrollIntoViewIfNeeded();
       await page.screenshot({
         path: testInfo.outputPath(`${theme}-contact-${width}.png`),
       });

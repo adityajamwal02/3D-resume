@@ -25,6 +25,7 @@ import { formatLinkedInFollowers } from "./linkedin";
 import SystemsScene from "./components/SystemsScene";
 import DynamicIsland from "./components/DynamicIsland";
 import BrandCarousel from "./components/BrandCarousel";
+import ContactPicker from "./components/ContactPicker";
 import CountUp from "./components/CountUp";
 import FormatPreview from "./components/FormatPreview";
 import BorderGlow from "./components/BorderGlow";
@@ -1009,27 +1010,8 @@ export default function Portfolio() {
                 Have an engineering challenge, a collaboration in mind, or a
                 question about your next career move? Let's connect.
               </p>
-              <div className="contact-actions">
-                <a
-                  className="button contact-primary"
-                  href="https://www.linkedin.com/in/adityajamwal02/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Linkedin size={18} /> Connect on LinkedIn{" "}
-                  <ArrowUpRight size={16} />
-                </a>
-                <a
-                  className="text-link"
-                  href="https://topmate.io/adityajamwal"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <CalendarDays size={18} /> Book a conversation{" "}
-                  <ArrowUpRight size={16} />
-                </a>
-              </div>
             </div>
+            <ContactPicker />
             <div className="social-links">
               <a
                 href="https://github.com/adityajamwal02"
